@@ -8,7 +8,7 @@ if [ ! -x ".venv-app/bin/python" ]; then
   exit 1
 fi
 
-PORT="${SUMMARY2VS_PORT:-5197}"
+PORT="${SUMMARY2VS_PORT:-4197}"
 export SUMMARY2VS_OPEN_BROWSER=1
 export PYTHONIOENCODING=utf-8
 export PYTHONUNBUFFERED=1

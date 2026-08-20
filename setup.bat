@@ -37,7 +37,7 @@ echo [3/3] connection check
 if errorlevel 1 goto nologin
 
 echo.
-echo Setup complete. Start with run.bat  ^(http://localhost:5197^)
+echo Setup complete. Start with run.bat  ^(http://localhost:4197^)
 echo.
 pause
 exit /b 0

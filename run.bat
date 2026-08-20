@@ -5,7 +5,7 @@ cd /d "%~dp0"
 set "PY=%~dp0.venv-app\Scripts\python.exe"
 if not exist "%PY%" goto nosetup
 
-set "PORT=5197"
+set "PORT=4197"
 if not "%SUMMARY2VS_PORT%"=="" set "PORT=%SUMMARY2VS_PORT%"
 
 REM Windows QuickEdit: one click inside the window enters selection mode, which
@@ -28,11 +28,30 @@ set "SUMMARY2VS_OPEN_BROWSER=1"
 set "PYTHONIOENCODING=utf-8"
 set "PYTHONUNBUFFERED=1"
 
+REM Port already taken? uvicorn exits instantly and the new window closes with
+REM it, which looks exactly like "nothing happened". Say so instead.
+netstat -ano -p tcp | findstr /r /c:"LISTENING" | findstr /c:":%PORT% " >nul
+if not errorlevel 1 goto portbusy
+
 echo Summary Lecture Agent  ^> http://localhost:%PORT%
 echo Opening a console for the server. Press Ctrl+C there to stop.
 
-start "Summary Lecture Agent" cmd /k ""%PY%" -m uvicorn server:app --host 127.0.0.1 --port %PORT% --no-access-log"
+REM --no-use-colors: the child console has no VT processing, so uvicorn's ANSI
+REM codes would print as literal garbage ("[32mINFO[0m:").
+start "Summary Lecture Agent" cmd /k ""%PY%" -m uvicorn server:app --host 127.0.0.1 --port %PORT% --no-access-log --no-use-colors"
 exit /b 0
+
+:portbusy
+echo [ERROR] Port %PORT% is already in use.
+echo         Something else is listening there. Either close it, or pick another:
+echo.
+echo             set SUMMARY2VS_PORT=4297 ^&^& run.bat
+echo.
+echo         To see what is holding it:
+echo             netstat -ano -p tcp ^| findstr ":%PORT% "
+echo.
+pause
+exit /b 1
 
 :nosetup
 echo [ERROR] Not set up yet. Run setup.bat first.

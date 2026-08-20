@@ -31,4 +31,4 @@ echo "[3/3] connection check"
 }
 
 echo
-echo "Setup complete. Start with ./run.sh  (http://localhost:5197)"
+echo "Setup complete. Start with ./run.sh  (http://localhost:4197)"

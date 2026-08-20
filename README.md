@@ -5,7 +5,7 @@
 가 받아 AI 아바타가 강의하는 슬라이드 영상으로 만든다.
 
 ```
-해설요약 HTML  →  [이 앱 · 5197]  →  강의 원고 HTML  →  [발표 쇼케이스 · 5178]  →  mp4
+해설요약 HTML  →  [이 앱 · 4197]  →  강의 원고 HTML  →  [발표 쇼케이스 · 5178]  →  mp4
 ```
 
 로컬 콘솔이다. FastAPI + 무빌드 바닐라 SPA, `claude` CLI 구독 로그인으로 돈다
@@ -82,7 +82,7 @@
 
 ```
 setup.bat      (또는 ./setup.sh)   .venv-app 만들고 pip install -e . · playwright
-run.bat        (또는 ./run.sh)     http://localhost:5197
+run.bat        (또는 ./run.sh)     http://localhost:4197
 ```
 
 `npm` 이 없으면 setup 이 경고만 남기고 넘어간다. 그러면 `b7-check` 의 **픽셀 실측**이
@@ -92,7 +92,7 @@ run.bat        (또는 ./run.sh)     http://localhost:5197
 
 | 변수 | 하는 일 |
 |---|---|
-| `SUMMARY2VS_PORT` / `PORT` | 포트 5197 을 바꾼다 |
+| `SUMMARY2VS_PORT` / `PORT` | 포트 4197 을 바꾼다 |
 | `SUMMARY2VS_WORKSPACE` | 산출물 폴더를 옮긴다 (기본: `../summary2vs-out-260820`) |
 | `SUMMARY2VS_CONFIG` | 설정 파일 경로 |
 | `SUMMARY2VS_OPEN_BROWSER=1` | 뜨고 0.8초 뒤 브라우저를 연다 |

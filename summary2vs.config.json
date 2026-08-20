@@ -1,5 +1,5 @@
 {
-  "port": 5197,
+  "port": 4197,
   "auth": "claude-code",
   "models": {
     "outline": "claude-opus-5",

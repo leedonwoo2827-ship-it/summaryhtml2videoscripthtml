@@ -21,10 +21,19 @@ CONFIG_PATH = Path(os.environ.get("SUMMARY2VS_CONFIG") or (APP_DIR / "summary2vs
 LOCAL_PATH = APP_DIR / "summary2vs.config.local.json"
 
 DEFAULTS: Dict[str, Any] = {
-    # ★ 5178 은 260812-summary-shocase 가 쓴다. 5179 도 이미 다른 것이 물고 있어
-    #   자리를 옮겼다. 5197 은 5178 의 뒤 두 자리를 바꾼 수라 두 앱을 나란히
-    #   적어도 눈에 띄고, 잘못 친 포트로 남의 앱에 들어갈 일이 없다.
-    "port": 5197,
+    # ★ 이 PC 의 다른 앱들과 겹치지 않게 고른 번호다(2026-08-21).
+    #
+    #       5178  발표 쇼케이스 (260812-summary-shocase)
+    #       5187  단행본 작가   (book2summaryhtml)
+    #       8870  XAM LOCAL
+    #       4000  ppt2revi · vi · Looker · ppt2eduvideo
+    #       4321  skiil-book (Astro 기본값)
+    #       5432  postgres
+    #       4197  ← 이 앱. 계열의 끝 세 자리를 물려받고 앞자리만 4로.
+    #
+    #   브라우저가 막는 번호도 아니다 — Chrome 은 4045·4190·4444·4500 을
+    #   ERR_UNSAFE_PORT 로 거부하는데 그 목록에 없다.
+    "port": 4197,
     "auth": "claude-code",
 
     # ★ 키 이름은 스테이지가 아니라 **일의 종류**다. `outline` 은 b2-say 가 쓰고
