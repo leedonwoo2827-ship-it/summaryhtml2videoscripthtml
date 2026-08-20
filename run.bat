@@ -2,47 +2,41 @@
 setlocal
 cd /d "%~dp0"
 
-if not exist ".venv-app\Scripts\python.exe" (
-  echo [ERROR] Not set up yet. Run setup.bat first.
-  echo.
-  pause
-  exit /b 1
-)
+set "PY=%~dp0.venv-app\Scripts\python.exe"
+if not exist "%PY%" goto nosetup
 
-REM --- Keep the console from freezing the server ------------------------
-REM Windows QuickEdit: one click inside the window enters selection mode,
-REM which blocks console output and HALTS the whole process. It looks like
-REM the app got slow, but the server is frozen (title turns to 'Select ...').
-REM Console settings are read when the window is created, so we write the
-REM per-title key first and then hand off to a fresh window.
-reg add "HKCU\Console\Book Manuscript Agent" /v QuickEdit /t REG_DWORD /d 0 /f >nul 2>&1
-
-if "%BA_CONSOLE%"=="1" goto serve
-set "BA_CONSOLE=1"
-REM ★ /k, not /c — /c closes the window the instant the script ends, so the
-REM   "press any key" after a crash immediately kills the window with it —
-REM   one keypress and the error log is gone, unreadable (2026-08-13 report).
-REM   /k leaves a plain prompt in the same window after the script ends, so
-REM   the crash log stays on screen (scrollable) until closed by hand.
-start "Book Manuscript Agent" cmd /k ""%~f0""
-exit /b
-
-:serve
 set "PORT=5197"
 if not "%SUMMARY2VS_PORT%"=="" set "PORT=%SUMMARY2VS_PORT%"
+
+REM Windows QuickEdit: one click inside the window enters selection mode, which
+REM blocks console output and HALTS the server. It looks like the app got slow,
+REM but it is frozen (the title turns to 'Select ...'). Console settings are read
+REM when the window is CREATED, so the key must be written before we open one.
+reg add "HKCU\Console\Summary Lecture Agent" /v QuickEdit /t REG_DWORD /d 0 /f >nul 2>&1
+
+REM ---------------------------------------------------------------------------
+REM This script NEVER re-runs itself. It used to relaunch its own path
+REM through cmd /k, guarded by an env var, and on 2026-08-21 that produced
+REM an endless cascade of windows: cmd reads a .bat by byte offset; the file
+REM changed while it ran, the guard line got mangled, and every child
+REM spawned another child.
+REM
+REM The fresh window now runs PYTHON directly, not this file. Same benefit
+REM (QuickEdit off, /k keeps a crash log readable), no recursion possible.
+REM ---------------------------------------------------------------------------
 set "SUMMARY2VS_OPEN_BROWSER=1"
 set "PYTHONIOENCODING=utf-8"
 set "PYTHONUNBUFFERED=1"
 
-echo Book Manuscript Agent  ^> http://localhost:%PORT%
-echo Press Ctrl+C to stop.
-echo.
+echo Summary Lecture Agent  ^> http://localhost:%PORT%
+echo Opening a console for the server. Press Ctrl+C there to stop.
 
-REM --no-access-log is a safety belt, not a preference: the less we write to
-REM the console, the less a stray click can stall. Progress is on screen.
-".venv-app\Scripts\python.exe" -m uvicorn server:app --host 127.0.0.1 --port %PORT% --no-access-log
+start "Summary Lecture Agent" cmd /k ""%PY%" -m uvicorn server:app --host 127.0.0.1 --port %PORT% --no-access-log"
+exit /b 0
 
-REM Keep the window open so a startup crash stays readable
+:nosetup
+echo [ERROR] Not set up yet. Run setup.bat first.
+echo         (looked for %PY%)
 echo.
-echo Server stopped (exit code %ERRORLEVEL%).
 pause
+exit /b 1

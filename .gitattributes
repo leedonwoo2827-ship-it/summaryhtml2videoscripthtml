@@ -1,0 +1,8 @@
+# ★ 배치 파일은 **반드시 CRLF** 여야 한다. LF 만 있으면 cmd.exe 가 label 과
+#   goto 를 놓치고, 줄 꼬리를 명령으로 실행한다(2026-08-21 사고 참고).
+#   git 이 체크아웃할 때마다 이것을 보장한다.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 셸 스크립트는 반대다 — CR 이 섞이면 bash 가 `\r` 을 명령 이름에 붙여 읽는다.
+*.sh text eol=lf
