@@ -40,14 +40,63 @@ MEDIA = {".webp": "image/webp", ".png": "image/png",
 
 
 # ── CLI 찾기 (instructional-design-agent/core/llm.py 와 동일) ──────────────
+# ★ **배치 파일을 고르면 안 된다**(2026-08-21).
+#
+#   npm 으로 깐 claude 는 PATH 에 `claude.cmd` · `claude.ps1` 셰임으로 앉는다.
+#   그것을 고르면 두 가지가 같이 터진다:
+#
+#     1. `.cmd` 는 cmd.exe 를 거쳐 돈다 → **호출마다 콘솔 창이 하나씩 뜬다.**
+#        b3-say 열두 번 + b4-figure 열네 번이면 한 과목에 스물여섯 개다.
+#        (신고: "셋업뱃하니까 창이 무한대로 뜨는데")
+#     2. claude-agent-sdk 0.2.143 부터 **배치 파일 실행을 거부한다** — cmd.exe 는
+#        인자로 명령을 주입할 수 있고 믿을 만한 escaping 이 없기 때문이다.
+#        `CLIConnectionError: Refusing to execute batch script …` 가 그것이다.
+#
+#   그래서 셰임은 **없는 것으로 친다.** 진짜 바이너리를 찾을 때까지 계속 내려간다.
+_SHIM_SUFFIX = {".cmd", ".bat", ".ps1"}
+
+
+def _native(p: Optional[Path]) -> Optional[Path]:
+    """배치 셰임이면 None. 그래야 다음 후보로 내려간다."""
+    if p is None:
+        return None
+    return None if p.suffix.lower() in _SHIM_SUFFIX else p
+
+
 def find_cli() -> Optional[Path]:
-    """claude 실행 파일. VSCode 확장에 번들된 것까지 찾는다(설치본이 없는 PC 대비)."""
+    """claude **네이티브** 실행 파일.
+
+    찾는 순서. 위에서부터 처음 걸리는 것을 쓴다.
+
+        1. $CLAUDE_CLI            사람이 직접 지정한 것 (셰임이면 거른다)
+        2. PATH 의 claude         단, `.cmd`·`.bat`·`.ps1` 은 빼고
+        3. 네이티브 설치본        `irm https://claude.ai/install.ps1 | iex` 가 앉히는 자리
+        4. VSCode 확장 번들       설치본이 없는 PC 대비 (315MB 짜리 진짜 바이너리)
+    """
     if env := (os.environ.get("CLAUDE_CLI") or "").strip().strip('"'):
         p = Path(env).expanduser()
         if p.exists():
-            return p
-    if w := shutil.which("claude"):
-        return Path(w)
+            # ★ 사람이 지정한 것도 거른다. 「claude.cmd 를 넣었는데 왜 안 되지」로
+            #   시간을 버리는 것보다, 여기서 무시하고 다음 후보로 가는 편이 낫다.
+            if hit := _native(p):
+                return hit
+
+    # ★ `which` 는 확장자 우선순위(PATHEXT)대로 `.cmd` 를 먼저 준다. **모든 후보를**
+    #   받아서 네이티브만 고른다 — `shutil.which` 는 하나만 주므로 직접 훑는다.
+    for name in ("claude.exe", "claude"):
+        if w := shutil.which(name):
+            if hit := _native(Path(w)):
+                return hit
+
+    # 네이티브 설치본 (install.ps1 · Homebrew · /usr/local/bin)
+    for cand in (Path.home() / ".local" / "bin" / "claude.exe",
+                 Path.home() / ".local" / "bin" / "claude",
+                 Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "claude" / "claude.exe"):
+        if str(cand) and cand.exists():
+            if hit := _native(cand):
+                return hit
+
+    # VSCode 확장에 번들된 것 — 이 PC 에서는 이것이 유일한 네이티브 바이너리다
     pats = ["anthropic.claude-code-*/resources/native-binary/claude.exe",
             "anthropic.claude-code-*/resources/native-binary/claude"]
     for pat in pats:

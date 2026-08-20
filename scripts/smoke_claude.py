@@ -39,24 +39,15 @@ if sys.platform == "win32":
         pass
 
 
-# ── CLI 찾기 (core/llm.py 의 find_cli 를 그대로 가져옴) ──────────────────────
-def find_cli() -> Path | None:
-    """claude 실행 파일. VSCode 확장에 번들된 것까지 찾는다(설치본이 없는 PC 대비)."""
-    if env := (os.environ.get("CLAUDE_CLI") or "").strip().strip('"'):
-        p = Path(env).expanduser()
-        if p.exists():
-            return p
-    if w := shutil.which("claude"):
-        return Path(w)
-    pats = [
-        "anthropic.claude-code-*/resources/native-binary/claude.exe",
-        "anthropic.claude-code-*/resources/native-binary/claude",
-    ]
-    for pat in pats:
-        hits = sorted((Path.home() / ".vscode" / "extensions").glob(pat))
-        if hits:
-            return hits[-1]  # 확장 버전이 올라가면 경로가 바뀐다 → 최신 선택
-    return None
+# ── CLI 찾기 — **본체를 import 한다. 사본을 두지 않는다** ────────────────────
+#
+# 예전에는 `llm/claude_provider.py` 의 `find_cli()` 를 여기 **베껴** 두고 주석에
+# 「그대로 가져옴」이라고 적어 두었다. 2026-08-21 에 그 「그대로」가 사고가 됐다:
+# 본체는 배치 셰임(`claude.cmd`)을 거르도록 고쳤는데 사본은 그대로여서, 연결
+# 확인만 여전히 `claude.CMD` 를 물고 죽었다. **같은 판단을 두 곳에 두면 반드시
+# 한 곳만 고치는 날이 온다.**
+sys.path.insert(0, str(ROOT))
+from llm.claude_provider import find_cli  # noqa: E402
 
 
 # ── 공통 ────────────────────────────────────────────────────────────────────
